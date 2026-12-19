@@ -1,0 +1,110 @@
+const S={sev:'Todas',tip:'Todos',est:'Todos',ies:'Todas',coh:'Todas',tipo:'Físico',mom:'',q:'',sub:'Todas',cero:'',q2:''};
+const ORD=['Distrital','UNAL','UPN','SENA','ETITC'],MM=1e6;
+const f0=v=>v==null?'—':Math.round(v).toLocaleString('es-CO',{useGrouping:'always'});
+const f1=v=>v.toLocaleString('es-CO',{minimumFractionDigits:1,maximumFractionDigits:1});
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const add=(p,...k)=>{p.append(...k.filter(x=>x!=null));return p};
+const rows=id=>{const g=dash.data(id);return g.status==='ok'?g.data:null};
+const pasa=(r,coh)=>(S.ies==='Todas'||r.ies===S.ies)&&(S.coh==='Todas'||(coh||r.convocatoria)===S.coh);
+const cohDe=()=>Object.fromEntries((rows('convenios')||[]).map(r=>[r.convenio,r.convocatoria]));
+const sem=p=>p==null?['neu','Sin recursos']:p>=90?['ok','Pago al día']:p>=70?['med','Pago en riesgo']:['mal','Pago rezagado'];
+const espera=(e,id)=>{e.replaceChildren(el('p','at-em',dash.data(id).status==='error'?'No se pudieron cargar los datos.':'Cargando…'))};
+dash.calc('resumen',{title:'Resumen financiero',description:'Suma de convenios por institución y convocatoria, en millones de pesos',inputs:['convenios'],fn:(convenios)=>{
+ const out=[];for(const i of ['Todas','Distrital','UNAL','UPN','SENA','ETITC'])for(const c of ['Todas','JE2','JE3','JE4']){
+  const r=convenios.filter(x=>(i==='Todas'||x.ies===i)&&(c==='Todas'||x.convocatoria===c)),s=k=>r.reduce((a,x)=>a+Number(x[k]||0),0),m=v=>Math.round(v/1e6);
+  const pr=s('programado_a_2026');
+  out.push({k:i+'-'+c,convenios:r.length,aporte:m(s('aporte_atenea')),contrapartida:m(s('contrapartida')),programado:m(pr),facturado:m(s('facturado')),pagado:m(s('pagado')),por_pagar:m(s('por_pagar')),reconocido_total:m(s('reconocido_total')),reconocido_sin_pago:m(s('reconocido_sin_pago')),pct:pr?Math.round(s('pagado')/pr*1000)/10:0});}
+ return out}});
+dash.calc('resumen_acc',{title:'Resumen de obras y dotación',description:'Conteo y valor de compromisos por tipo, en millones de pesos',inputs:['acciones','convenios'],fn:(acciones,convenios)=>{
+ const coh=Object.fromEntries(convenios.map(r=>[r.convenio,r.convocatoria])),out=[];
+ for(const i of ['Todas','Distrital','UNAL','UPN','SENA','ETITC'])for(const c of ['Todas','JE2','JE3','JE4']){
+  const r=acciones.filter(x=>(i==='Todas'||x.ies===i)&&(c==='Todas'||coh[x.convenio]===c)),t=n=>r.filter(x=>x.tipo===n),v=a=>Math.round(a.reduce((s,x)=>s+Number(x.valor),0)/1e6),z=a=>a.filter(x=>x.momento==='Debía terminar').length;
+  const a=t('Infraestructura'),d=t('Dotación'),e=t('Estudios y diseños');
+  out.push({k:i+'-'+c,infra_n:a.length,infra_v:v(a),infra_c:z(a),dota_n:d.length,dota_v:v(d),dota_c:z(d),est_n:e.length,est_v:v(e),equipos:r.filter(x=>x.unidad==='equipos').reduce((s,x)=>s+Number(x.cantidad),0),soporte:[...a,...d,...e].filter(x=>x.soporte).length});}
+ return out}});
+const cifra=(n,src,campo,todo)=>dash.draw(n,e=>{const k=todo?'Todas-Todas':S.ies+'-'+S.coh,d=rows(src),r=d&&d.find(x=>x.k===k);e.dataset.where='k='+k;e.textContent=r?(campo==='pct'?f1(r.pct):f0(r[campo])):'—'});
+[['l_rc','reconocido_total'],['l_ap','aporte'],['l_n','convenios'],['l_pr','programado'],['l_pa','pagado'],['l_pc','pct']].forEach(([n,c])=>cifra(n,'resumen',c,true));
+[['k_ap','aporte'],['k_pr','programado'],['k_fa','facturado'],['k_pa','pagado'],['k_pc','pct'],['k_xp','por_pagar'],['k_co','contrapartida'],['k_rc','reconocido_total'],['k_br','reconocido_sin_pago']].forEach(([n,c])=>cifra(n,'resumen',c));
+[['o_in','infra_n'],['o_iv','infra_v'],['o_ic','infra_c'],['o_dn','dota_n'],['o_dv','dota_v'],['o_dc','dota_c'],['o_en','est_n'],['o_ev','est_v'],['o_eq','equipos'],['o_so','soporte']].forEach(([n,c])=>cifra(n,'resumen_acc',c));
+const filaPago=r=>{const pr=+r.programado_a_2026,pa=+r.pagado,fa=+r.facturado,p=pr?pa/pr*100:null,[c,t]=sem(p);
+ const a=add(el('div'),el('b',0,r.convenio),el('small',0,r.ies+' · Jóvenes a la E '+r.convocatoria.slice(2)));
+ const b=el('div','at-tr');if(pr){const i=el('i');i.style.cssText=`width:${Math.min(100,p)}%;background:#2051A0`;const j=el('i','fx');j.style.width=Math.min(100-Math.min(100,p),(fa-pa)/pr*100)+'%';b.append(i,j);const rc=+r.reconocido_total;if(rc){const u=el('u','mk');u.style.left=`calc(${Math.min(100,rc/pr*100)}% - 2px)`;b.append(u)}}
+ b.setAttribute('role','img');b.setAttribute('aria-label',pr?`Pagado ${f1(p)} % de lo programado`:'Sin recursos');
+ const x=add(el('div','tx'),el('span','at-sem '+c,t),el('small',0,pr?`$${f0(pa/MM)} de $${f0(pr/MM)} millones`:'Convenio sin presupuesto propio'),pr&&+r.reconocido_total?el('small',0,`Ejecutado según la línea: $${f0(r.reconocido_total/MM)} millones`):null);
+ return add(el('div','at-pr'),a,b,el('div','pc',p==null?'—':Math.round(p)+' %'),x)};
+dash.draw('avance',e=>{const d=rows('convenios');if(!d)return espera(e,'convenios');
+ const r=d.filter(x=>pasa(x)).sort((a,b)=>(b.programado_a_2026?b.pagado/b.programado_a_2026:-1)-(a.programado_a_2026?a.pagado/a.programado_a_2026:-1)||b.programado_a_2026-a.programado_a_2026);
+ e.replaceChildren(...(r.length?r.map(filaPago):[el('p','at-em','No hay convenios con ese filtro.')]))});
+const SUB=[['bienestar','Bienestar','#2051A0'],['ambientes','Ambientes','#EF6F18'],['ctei','CTeI','#141439'],['docencia','Docencia','#8FC3D6']];
+const barra=(r,max)=>{const t=SUB.reduce((s,k)=>s+r.reduce((a,x)=>a+Number(x[k[0]]),0),0),b=el('div','b');b.style.width=(max?t/max*100:0)+'%';
+ const pt=[];for(const [k,n,c] of SUB){const v=r.reduce((a,x)=>a+Number(x[k]),0);if(v){const i=el('i');i.style.cssText=`flex:${v} 1 0;background:${c}`;b.append(i);pt.push(`${n} ${v/t<.01?'menos de 1':Math.round(v/t*100)} %`)}}
+ return[b,t,pt.join(' · ')]};
+dash.draw('sublineas',e=>{const d=rows('convenios');if(!d)return espera(e,'convenios');const g=ORD.map(i=>[i,d.filter(x=>x.ies===i&&pasa(x))]).filter(x=>x[1].length),tt=g.map(x=>barra(x[1],0)[1]),mx=Math.max(...tt,1);
+ e.replaceChildren(...g.map(([i,r])=>{const [b,t,p]=barra(r,mx);return add(el('div','at-st'),add(el('div','h'),el('b',0,r[0].ies_nombre),el('span',0,'$'+f0(t/MM)+' millones')),b,el('small',0,p))}))});
+dash.draw('anual',e=>{const d=rows('anual');if(!d)return espera(e,'anual');const c=cohDe(),r=d.filter(x=>pasa(x,c[x.convenio])),A=[2025,2026,2027,2028,2029,2030,2031],v=A.map(a=>r.filter(x=>+x.anio===a).reduce((s,x)=>s+Number(x.programado),0)/MM);
+ const W=Math.max(280,e.clientWidth),H=280,y=d3.scaleLinear([0,Math.max(...v,1)],[H-30,30]),x=d3.scaleBand(A,[0,W]).padding(.22);
+ const s=d3.create('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('role','img').attr('aria-label','Programado por año: '+A.map((a,i)=>a+', '+f0(v[i])+' millones').join('; '));
+ const tip=el('div','at-tip');tip.hidden=true;
+ s.selectAll('rect').data(v).join('rect').attr('x',(_,i)=>x(A[i])).attr('width',x.bandwidth()).attr('y',q=>y(q)).attr('height',q=>Math.max(0,H-30-y(q))).attr('rx',4).attr('fill',(_,i)=>A[i]<=2026?'#05247D':'#8FC3D6')
+  .on('pointermove',(ev,q)=>{const i=v.indexOf(q),b=e.getBoundingClientRect();tip.textContent=`${A[i]}: $${f0(q)} millones`;tip.hidden=false;tip.style.left=Math.max(0,Math.min(ev.clientX-b.left-60,W-190))+'px';tip.style.top=(ev.clientY-b.top-44)+'px'}).on('pointerleave',()=>tip.hidden=true);
+ s.selectAll('.v').data(v).join('text').attr('x',(_,i)=>x(A[i])+x.bandwidth()/2).attr('y',q=>y(q)-7).attr('text-anchor','middle').style('font-weight',600).text(q=>q?f0(q):'');
+ s.selectAll('.a').data(A).join('text').attr('x',a=>x(a)+x.bandwidth()/2).attr('y',H-9).attr('text-anchor','middle').text(a=>a);
+ e.replaceChildren(s.node(),tip)});
+dash.draw('fichas',e=>{const d=rows('convenios'),L=rows('lectura');if(!d||!L)return espera(e,d?'lectura':'convenios');
+ const out=ORD.filter(i=>d.some(x=>x.ies===i&&pasa(x))).map(i=>{const r=d.filter(x=>x.ies===i&&pasa(x)),s=k=>r.reduce((a,x)=>a+Number(x[k]||0),0),pr=s('programado_a_2026');
+  const a=el('article','at-ies');a.id='ficha-'+i;const dl=el('dl');for(const [t,v] of [['Aporte ATENEA','$'+f0(s('aporte_atenea')/MM)+' M'],['Programado a 2026','$'+f0(pr/MM)+' M'],['Pagado','$'+f0(s('pagado')/MM)+' M'],['Pagado / programado',pr?f1(s('pagado')/pr*100)+' %':'—']])dl.append(add(el('div'),el('dt',0,t),el('dd',0,v)));
+  a.append(add(el('header'),el('h2',0,r[0].ies_nombre),dl));const b=el('div','bd');
+  const st=barra(r,s('aporte_atenea')||1);if(st[1])b.append(add(el('div','at-st'),add(el('div','h'),el('b',0,'En qué se invierte'),el('span',0,st[2])),st[0]));
+  r.forEach(x=>b.append(filaPago(x)));const g=el('div','at-3'),li=L.filter(x=>x.ies===i);
+  for(const [t,c] of [['Ha pasado','#16794C'],['No ha pasado','#B3261E'],['Sin soporte','#8A5A00']]){const h=el('h3',0,t);h.style.borderColor=c;g.append(add(el('div'),h,...li.filter(x=>x.tipo===t).map(x=>add(el('p',0,x.texto),el('small',0,'Fuente: '+x.fuente)))))}
+  b.append(g);li.filter(x=>x.tipo==='Siguiente paso').forEach(x=>b.append(add(el('p','at-nx'),el('b',0,'Siguiente paso. '),x.texto)));a.append(b);return a});
+ e.replaceChildren(...(out.length?out:[el('p','at-em','No hay convenios con ese filtro.')]))});
+const FIS=['Infraestructura','Dotación','Estudios y diseños','Interventoría'],nrm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const lista=()=>{const d=rows('acciones');if(!d)return null;const c=cohDe(),q=nrm(S.q.trim());
+ return d.filter(x=>pasa(x,c[x.convenio])&&(S.tipo==='Todas'||(S.tipo==='Físico'?FIS.includes(x.tipo):S.tipo==='Bienestar'?x.sublinea==='Bienestar':S.tipo==='Otros'?['Docencia','CTeI'].includes(x.sublinea)||x.tipo==='Tecnología y recursos':x.tipo===S.tipo))&&(!S.mom||x.momento===S.mom)&&(!q||nrm([x.accion,x.meta,x.nota,x.convenio,x.ies,x.tipo].join(' ')).includes(q))).sort((a,b)=>b.valor-a.valor)};
+const t0=Date.UTC(2025,0,1),t1=Date.UTC(2032,0,1),pos=t=>Math.max(0,Math.min(100,(Date.parse(t)-t0)/(t1-t0)*100));
+const MO={'Debía terminar':['mal','Vence antes de 2027'],'En curso':['neu','En plazo'],'Por iniciar':['neu','Por iniciar']};
+dash.draw('tabla',e=>{const r=lista();if(!r)return e.replaceChildren();
+ e.replaceChildren(...r.map(x=>{const tr=el('tr');tr.dataset.key=x.id;const tl=el('div','at-tl'),i=el('i'),u=el('u');i.style.left=pos(x.inicio)+'%';i.style.width=Math.max(2,pos(x.fin)-pos(x.inicio))+'%';u.style.left=pos('2026-12-15')+'%';tl.append(i,u);const [c,t]=MO[x.momento];
+  return add(tr,add(el('td'),x.accion,el('small',0,x.tipo+(x.nota?'. '+x.nota:''))),add(el('td','n'),x.convenio,el('small',0,x.ies)),el('td',0,x.meta),el('td','r',f0(x.valor/MM)),el('td','r',f0(x.prog26/MM)),add(el('td'),tl,el('small',0,x.inicio.slice(0,7)+' a '+x.fin.slice(0,7))),add(el('td','n'),el('span','at-sem '+c,t)))}));
+ if(!r.length){const td=el('td','at-em','Nada coincide con esos filtros.');td.colSpan=7;e.append(add(el('tr'),td))}});
+dash.draw('t_n',e=>{const r=lista();e.textContent=r?f0(r.length):'—'});
+dash.draw('t_v',e=>{const r=lista();e.textContent=r?f0(r.reduce((s,x)=>s+Number(x.valor),0)/MM):'—'});
+const alf=()=>{const d=rows('hallazgos');if(!d)return null;const c=cohDe();return d.filter(x=>(S.ies==='Todas'||x.ies===S.ies||x.ies==='Todas'||x.ies==='Varias')&&(S.coh==='Todas'||x.ies==='Todas'||Object.keys(c).some(k=>c[k]===S.coh&&x.convenio.includes(k.slice(0,3)))))};
+const SO={'Crítica':0,'Alta':1,'Media':2},SK={'Crítica':'mal','Alta':'med','Media':'neu'};
+const alRow=x=>add(el('div','at-al'),add(el('div'),el('span','at-sem '+SK[x.severidad],x.severidad),x.estado?el('small',0,x.estado):null),add(el('div'),el('h3',0,x.titulo),el('p',0,x.detalle),el('small',0,`${x.ies==='Todas'?'Todas las IES':x.ies} · Convenio ${x.convenio==='Todos'?'todos':x.convenio} · Fuente: ${x.fuente}`)),add(el('div','do'),el('b',0,'Qué hacer'),el('p',0,x.accion),el('small',0,x.tipo+' · '+x.plazo)));
+dash.draw('alertas',e=>{const d=alf();if(!d)return espera(e,'hallazgos');const r=d.filter(x=>(S.sev==='Todas'||x.severidad===S.sev)&&(S.tip==='Todos'||x.tipo===S.tip)).sort((a,b)=>SO[a.severidad]-SO[b.severidad]);
+ e.replaceChildren(...(r.length?r.map(alRow):[el('p','at-em','Nada coincide con esos filtros.')]))});
+dash.draw('alcrit',e=>{const d=alf();if(!d)return espera(e,'hallazgos');const r=d.filter(x=>x.severidad==='Crítica');
+ e.replaceChildren(...(r.length?r.map(x=>add(el('div','at-cr'),el('b',0,x.titulo),el('p',0,x.accion),el('small',0,`${x.ies==='Todas'?'Todas las IES':x.ies} · ${x.convenio} · ${x.plazo}`))):[el('p','at-em','No hay alertas críticas con ese filtro.')]))});
+const ac=(n,f)=>dash.draw(n,e=>{const d=alf();e.textContent=d?f0(d.filter(f).length):'—'});
+ac('al_c',x=>x.severidad==='Crítica');ac('al_a',x=>x.severidad==='Alta');ac('al_m',x=>x.severidad==='Media');ac('al_cie',x=>/cierre/i.test(x.plazo));
+dash.draw('docs',e=>{const d=rows('documentos'),c=cohDe();if(!d)return e.replaceChildren();
+ e.replaceChildren(...d.filter(x=>pasa(x,c[x.convenio])).map(x=>{const tr=el('tr');tr.dataset.key=x.convenio;tr.append(el('td','n',x.convenio),el('td',0,x.ies));for(const k of ['minuta','propuesta','plan','desembolsos','inicio','informes','actas','recibo'])tr.append(add(el('td'),el('span','at-sem '+(x[k]==='Sí'?'ok':'mal'),x[k])));tr.append(el('td','n',x.secop));return tr}))});
+const lista2=()=>{const d=rows('productos');if(!d)return null;const c=cohDe(),q=nrm(S.q2.trim());
+ return d.filter(x=>pasa(x,c[x.convenio])&&(S.sub==='Todas'||x.sublinea===S.sub)&&(!S.cero||(x.meta>0&&!(x.reconocido+x.tramite)))&&(!q||nrm([x.producto,x.observacion,x.convenio,x.ies,x.sublinea].join(' ')).includes(q))).sort((a,b)=>b.meta-a.meta||b.reconocido-a.reconocido)};
+const tec=v=>v==null?'—':Number.isInteger(v)||Math.abs(v)>=10?f0(v):v.toLocaleString('es-CO',{maximumFractionDigits:2});
+dash.draw('ptabla',e=>{const r=lista2();if(!r)return e.replaceChildren();
+ e.replaceChildren(...r.map(x=>{const tr=el('tr');tr.dataset.key=x.id;const t=x.reconocido+x.tramite,p=x.meta?t/x.meta*100:null,bar=el('div','at-tl'),i=el('i');i.style.cssText=`left:0;width:${Math.min(100,p||0)}%;background:${p==null?'#8FC3D6':p>=90?'#16794C':p>0?'#2051A0':'#B3261E'}`;bar.append(i);
+  return add(tr,add(el('td'),x.producto,el('small',0,x.sublinea+(x.observacion?'. Tablero: '+x.observacion:''))),add(el('td','n'),x.convenio,el('small',0,x.ies)),el('td','r',f0(x.meta/MM)),el('td','r',f0(x.reconocido/MM)),el('td','r',x.tramite?f0(x.tramite/MM):'—'),add(el('td','n'),bar,el('small',0,p==null?'Sin meta en dinero':f0(p)+' %')),el('td','n',x.meta_tec==null&&x.ejec_tec==null?'—':`${tec(x.meta_tec)} · reportado ${tec(x.ejec_tec)}`))}));
+ if(!r.length){const td=el('td','at-em','Nada coincide con esos filtros.');td.colSpan=7;e.append(add(el('tr'),td))}});
+const pc=(n,f)=>dash.draw(n,e=>{const r=lista2();e.textContent=r?f0(f(r)):'—'});
+pc('p_n',r=>r.length);pc('p_me',r=>r.reduce((s,x)=>s+x.meta,0)/MM);pc('p_rc',r=>r.reduce((s,x)=>s+x.reconocido+x.tramite,0)/MM);pc('p_sin',r=>r.filter(x=>x.meta>0&&!(x.reconocido+x.tramite)).length);
+const EST={'Recibido':'ok','En obra':'med','Contratado':'neu','En preparación':'med','Liberado o aplazado':'mal','Por aclarar':'mal'};
+const lista3=()=>{const d=rows('entregas');if(!d)return null;const c=cohDe();return d.filter(x=>(S.ies==='Todas'||x.ies===S.ies)&&(S.coh==='Todas'||x.convenio.split(' ')[0]&&c[x.convenio.split(' ')[0]]===S.coh||x.convenio.includes(' '))&&(S.est==='Todos'||x.estado===S.est))};
+dash.draw('entregas',e=>{const r=lista3();if(!r)return espera(e,'entregas');
+ const g=ORD.map(i=>[i,r.filter(x=>x.ies===i)]).filter(x=>x[1].length);
+ e.replaceChildren(...(g.length?g.map(([i,xs])=>add(el('div','at-ent'),el('h3',0,(rows('convenios')||[]).find(c=>c.ies===i)?.ies_nombre||i),...xs.map(x=>add(el('div','at-ei'),add(el('div','h'),el('span','at-sem '+EST[x.estado],x.estado),el('b',0,x.componente),el('small',0,x.convenio+' · '+x.fecha)),el('p',0,x.detalle),x.alerta?add(el('p','at-nx'),el('b',0,'Ojo. '),x.alerta):null,el('small',0,'Soporte: '+x.soporte))))):[el('p','at-em','Nada coincide con esos filtros.')]))});
+const ec=(n,s)=>dash.draw(n,e=>{const d=rows('entregas');if(!d)return e.textContent='—';e.textContent=d.filter(x=>(S.ies==='Todas'||x.ies===S.ies)&&s.includes(x.estado)).length});
+ec('en_rec',['Recibido']);ec('en_obra',['En obra']);ec('en_con',['Contratado','Por aclarar']);ec('en_prep',['En preparación']);ec('en_no',['Liberado o aplazado']);
+const D=['alcrit','al_c','al_a','al_m','al_cie','entregas','en_rec','en_obra','en_con','en_prep','en_no','l_rc','k_rc','k_br','ptabla','p_n','p_me','p_rc','p_sin','k_ap','k_pr','k_fa','k_pa','k_pc','k_xp','k_co','o_in','o_iv','o_ic','o_dn','o_dv','o_dc','o_en','o_ev','o_eq','o_so','avance','sublineas','anual','fichas','tabla','t_n','t_v','alertas','docs'],redib=()=>D.forEach(n=>dash.draw(n));
+const $$=q=>[...document.querySelectorAll(q)];
+const ir=(t,link)=>{if(!$$('.at-tabs button').some(b=>b.dataset.tab===t))return;$$('.at-main>section').forEach(s=>{s.hidden=s.id!==t});$$('.at-tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));if(link)dash.setLink(t)};
+$$('.at-tabs button').forEach(b=>b.addEventListener('click',()=>ir(b.dataset.tab,true)));
+$$('[data-go]').forEach(b=>b.addEventListener('click',()=>{ir(b.dataset.go,true);window.scrollTo(0,0)}));
+$$('.at-chip').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.f;if(k==='mom'||k==='cero')S[k]=S[k]?'':b.dataset.v;else S[k]=b.dataset.v;$$(`.at-chip[data-f="${k}"]`).forEach(x=>x.setAttribute('aria-pressed',String(S[k]===x.dataset.v)));redib()}));
+$$('.at-in').forEach(i=>i.addEventListener('input',()=>{if(i.dataset.q==='q2'){S.q2=i.value;['ptabla','p_n','p_me','p_rc','p_sin'].forEach(n=>dash.draw(n))}else{S.q=i.value;['tabla','t_n','t_v'].forEach(n=>dash.draw(n))}}));
+if(location.hash)ir(location.hash.slice(1));
+let antes='panorama';
+window.addEventListener('beforeprint',()=>{const s=$$('.at-main>section').find(x=>!x.hidden);if(s&&$$('.at-main>section[hidden]').length)antes=s.id;$$('.at-main>section').forEach(x=>{x.hidden=false});redib()});
+window.addEventListener('afterprint',()=>ir(antes));
