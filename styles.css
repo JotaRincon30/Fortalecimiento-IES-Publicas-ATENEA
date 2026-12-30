@@ -94,7 +94,7 @@
 /* Píldoras de estado */
 .at-pill{display:inline-block;font:600 12px/1.25 "AtB",sans-serif;padding:3px 9px;border-radius:99px;white-space:nowrap;background:#EEF2F6;color:var(--tx)}
 .at-pill.cum{background:#DFF2E7;color:#0E5A37}.at-pill.par{background:#E1EAFD;color:#173E8C}.at-pill.pm{background:#FCEFD5;color:#7A4E00}
-.at-pill.lib{background:#ECEEF2;color:#454C5E}.at-pill.sin{background:#FADCD9;color:#8C1D17}.at-pill.p1{background:#E6F3F8;color:#0B4F68}.at-pill.na{background:#F1F3F6;color:#5B6274}
+.at-pill.lib{background:#ECEEF2;color:#454C5E}.at-pill.sin{background:#EFE8F7;color:#4B3A8C}.at-pill.p1{background:#E6F3F8;color:#0B4F68}.at-pill.na{background:#F1F3F6;color:#5B6274}
 /* Componentes */
 .at-comp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;min-height:120px}
 .at-cc{border:1px solid var(--ln);border-radius:12px;padding:14px;background:#fff;display:flex;flex-direction:column;gap:8px}

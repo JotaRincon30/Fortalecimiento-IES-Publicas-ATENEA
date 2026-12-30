@@ -193,14 +193,14 @@ const atRingSvg = (v, col, dark, label) => { const S = 'http://www.w3.org/2000/s
   if (v != null) { const f = Math.max(0, Math.min(100, v)) / 100;
     svg.append(mk('circle', {cx: 100, cy: 100, r: R, fill: 'none', stroke: col, 'stroke-width': 22, 'stroke-linecap': f > 0 && f < 1 ? 'round' : 'butt', 'stroke-dasharray': `${C * f} ${C}`, transform: 'rotate(-90 100 100)'})); }
   const t = mk('text', {x: 100, y: 108, 'text-anchor': 'middle', 'font-size': v != null && v >= 100 ? 44 : 50, 'font-weight': 800, fill: dark ? '#FFFFFF' : '#141439'}); t.textContent = v == null ? '—' : atNum(v) + '%';
-  const t2 = mk('text', {x: 100, y: 136, 'text-anchor': 'middle', 'font-size': 14, fill: dark ? '#CFE0EA' : '#4C5273'}); t2.textContent = v == null ? 'sin dato' : v >= 90 ? 'va bien' : v >= 70 ? 'en riesgo' : 'rezagado';
+  const t2 = mk('text', {x: 100, y: 136, 'text-anchor': 'middle', 'font-size': 14, fill: dark ? '#CFE0EA' : '#4C5273'}); t2.textContent = v == null ? 'sin dato' : '';
   svg.append(t, t2); return svg; };
 dash.draw('ring', (e) => { const src = e.dataset.source, d = atGet(src); atUnsk(e, src);
   let r = d ? d[0] : null; if (d && e.dataset.where) { const [k, v] = e.dataset.where.split('='); r = d.find((x) => String(x[k]) === decodeURIComponent(v)); }
   e.replaceChildren(atRingSvg(r ? r[e.dataset.field] : null, e.dataset.color, !!e.closest('.at-hero'))); });
 
 dash.draw('stack_tec', (e) => { const d = atGet('kpi'); if (!d) return e.replaceChildren(); const r = d[0], tot = r.n_med || 1;
-  e.replaceChildren(...[['n_cum', '#16794C'], ['n_par', '#5B8DEF'], ['n_pm', '#B7791F'], ['n_lib', '#8A94A6'], ['n_sin', '#B3261E']].filter(([k]) => r[k]).map(([k, c]) => { const i = atEl('i'); i.style.width = (r[k] / tot * 100) + '%'; i.style.background = c; return i; })); });
+  e.replaceChildren(...[['n_cum', '#16794C'], ['n_par', '#5B8DEF'], ['n_pm', '#B7791F'], ['n_lib', '#8A94A6'], ['n_sin', '#9A7BC0']].filter(([k]) => r[k]).map(([k, c]) => { const i = atEl('i'); i.style.width = (r[k] / tot * 100) + '%'; i.style.background = c; return i; })); });
 
 // ---------- El camino de la plata
 dash.draw('flujo', (e) => { const d = atGet('kpi'); atUnsk(e, 'kpi'); if (!d) return atWait(e, 'kpi'); const r = d[0];
@@ -208,7 +208,7 @@ dash.draw('flujo', (e) => { const d = atGet('kpi'); atUnsk(e, 'kpi'); if (!d) re
     i.style.width = w + '%'; i.style.background = col; const sp = atEl('span', w > 34 ? 'in' : 'out', pct == null ? 'No aplica con estos filtros' : `${atNum(pct)} % · $${atNum(v)} M`);
     if (w <= 34) sp.style.left = `calc(${w}% + 10px)`; tr.append(i, sp); tr.setAttribute('role', 'img'); tr.setAttribute('aria-label', `${n}: ${pct == null ? 'no aplica' : atNum(pct) + ' %'}`);
     return atAdd(atEl('div', 'at-fl'), atAdd(atEl('div', 'n', n), atEl('small', 0, s)), tr); };
-  e.replaceChildren(fila('Programado', 'lo que debía ir', r.prog, r.prog ? 100 : null, '#B7D9E6', 'prog'), fila('Liquidado', 'reconocido por ATENEA', r.liq, r.pct_fin, '#05247D', 'liq'),
+  e.replaceChildren(fila('Presupuesto', 'periodos 2025-1 a 2026-2 (100 %)', r.prog, r.prog ? 100 : null, '#B7D9E6', 'prog'), fila('Liquidado', 'reconocido por ATENEA', r.liq, r.pct_fin, '#05247D', 'liq'),
     fila('Facturado', 'en SECOP II', r.fact, r.pct_fact, '#2051A0', 'fact'), fila('Pagado', 'en SECOP II', r.pag, r.pct_pag, '#EF6F18', 'pag')); });
 
 // ---------- Barras por institución y por convenio
@@ -220,7 +220,7 @@ dash.draw('ies_bars', (e) => { const d = atGet('ies_f'); atUnsk(e, 'ies_f'); if 
     atAdd(atEl('div', 'at-br'), atAdd(atEl('div', 'n', AT_IES[r.ies]), atEl('small', 0, `Financiero · ${r.n_conv} convenio${r.n_conv > 1 ? 's' : ''}`)), atBar(r.pct_fin, '#05247D'), atPct(r.pct_fin, 'ies_f', 'ies=' + r.ies, 'pct_fin')),
     atAdd(atEl('div', 'at-br'), atAdd(atEl('div', 'n', ''), atEl('small', 0, `Metas cumplidas · ${r.n_cum} de ${r.n_med}`)), atBar(r.pct_tec, '#16794C'), atPct(r.pct_tec, 'ies_f', 'ies=' + r.ies, 'pct_tec'))])); });
 dash.draw('ies_cards', (e) => { const d = atGet('ies_f'), c = atGet('conv_f'); if (!d || !c) return atWait(e, 'conv_f'); if (!d.length) return e.replaceChildren(atEl('p', 'at-empty', 'Ninguna institución con estos filtros.'));
-  e.replaceChildren(...d.map((r) => { const k = atAdd(atEl('div', 'at-iesc'), atEl('h3', 0, AT_IES[r.ies]), atEl('p', 's', `$${atNum(r.liq)} M liquidados de $${atNum(r.prog)} M programados · ${r.rec} de ${r.comp} componentes recibidos`));
+  e.replaceChildren(...d.map((r) => { const k = atAdd(atEl('div', 'at-iesc'), atEl('h3', 0, AT_IES[r.ies]), atEl('p', 's', `$${atNum(r.liq)} M liquidados de $${atNum(r.prog)} M de presupuesto · ${r.rec} de ${r.comp} componentes recibidos`));
     for (const v of c.filter((x) => x.ies === r.ies)) {
       const t = atEl('p', 's', `${v.conv} · Jóvenes a la E ${v.coh.slice(2)}${v.en_excel ? '' : ' · sin filas en el Excel'}`); t.style.margin = '12px 0 0'; t.style.fontWeight = 600; t.style.color = '#141439';
       const a = atAdd(atEl('div', 'at-row2'), atEl('span', 0, 'Financiero'), atBar(v.pct_fin, '#05247D'), atEl('b', 0, v.pct_fin == null ? '—' : atNum(v.pct_fin, 0) + '%'));
@@ -271,7 +271,7 @@ const atFrase = (q, p) => {
     case 'Ejecución sin meta (ajuste)': return `No tenía meta propia: aquí se registró un ajuste de cuentas de un periodo anterior (${atU(q.res, p)}).${plata}`;
     case 'Por iniciar': return `Todavía no empieza: la meta será ${atU(q.meta, p)}.`;
     default: return `${q.est_tec}: ${lo}.${plata}`; } };
-const AT_GCOL = {cum: '#16794C', par: '#5B8DEF', pm: '#B7791F', lib: '#8A94A6', sin: '#B3261E', p1: '#8FC3D6', fut: '#D3DBE5', na: '#D3DBE5'};
+const AT_GCOL = {cum: '#16794C', par: '#5B8DEF', pm: '#B7791F', lib: '#8A94A6', sin: '#9A7BC0', p1: '#8FC3D6', fut: '#D3DBE5', na: '#D3DBE5'};
 const AT_ABIERTOS = new Set();
 const atCorto = (v, r) => r.unidad === '%' ? atNum(v, 0) + '%' : atNum(v, v >= 100 || Number.isInteger(v) ? 0 : 1);
 dash.draw('prod_cards', (e) => { const d = atGet('prod_f'), sub = e.dataset.sub; atUnsk(e, 'prod_f'); if (!d) return atWait(e, 'prod_f');
@@ -298,7 +298,7 @@ dash.draw('prod_cards', (e) => { const d = atGet('prod_f'), sub = e.dataset.sub;
       const money = atAdd(atEl('div', 'at-pm'), atAdd(atEl('div', 'l'), atEl('span', 0, `Liquidado $${atNum(p.liq)} M de $${atNum(p.prog)} M`), pf), atBar(p.pct_fin, '#05247D'));
       const metas = p.periodos.filter((q) => q.meta > 0), mide = atEl('p', 'at-mide', metas.length ? `Qué se pidió: ${metas.map((q) => q.periodo + ', ' + atU(q.meta, p)).join(' · ')}.` : 'Este producto no tiene metas en los periodos elegidos.');
       const ul = atEl('ul', 'at-pp'); for (const q of p.periodos) { const li = atEl('li'); li.style.setProperty('--c', AT_GCOL[q.grupo] || '#D3DBE5'); li.append(atEl('b', 0, q.periodo + ': '), document.createTextNode(atFrase(q, p))); ul.append(li); }
-      const queda = Math.round((p.prog - p.liq) * 10) / 10, plata = atEl('p', 'at-plata', p.prog ? `En plata: ATENEA ha reconocido $${atNum(p.liq)} M de los $${atNum(p.prog)} M programados para este producto${p.pct_fin == null ? '' : ' (' + atNum(p.pct_fin, 0) + ' %)'}${queda > 0 ? '; quedan $' + atNum(queda) + ' M por liquidar' : ''}.` : 'Este producto no tiene plata programada en los periodos elegidos.');
+      const queda = Math.round((p.prog - p.liq) * 10) / 10, plata = atEl('p', 'at-plata', p.prog ? `En plata: ATENEA ha reconocido $${atNum(p.liq)} M de los $${atNum(p.prog)} M de presupuesto de este producto${p.pct_fin == null ? '' : ' (' + atNum(p.pct_fin, 0) + ' %)'}${queda > 0 ? '; quedan $' + atNum(queda) + ' M por liquidar' : ''}.` : 'Este producto no tiene presupuesto en los periodos elegidos.');
       const pd = atEl('details', 'at-ppd'); pd.open = true; pd.append(atEl('summary', 0, 'Periodo por periodo, en palabras'), ul);
       atAdd(c, head, atEl('h4', 0, p.indicador), mide, strip, money, plata, pd); grid.append(c); }
     return atAdd(det, sm, grid); })); });
@@ -336,7 +336,7 @@ dash.draw('per_chart', {mount: (e) => { e.classList.remove('dash-skeleton'); con
   g.append('text').attr('class', 'lbl').attr('x', bw / 2).attr('y', (r) => y(Math.max(r.prog, r.l1 + r.l2)) - 6).attr('text-anchor', 'middle').text((r) => r.prog ? atNum((r.l1 + r.l2) / r.prog * 100, 0) + ' %' : '');
   g.filter((r) => r.estado === 'curso').append('text').attr('class', 'lbl').attr('x', bw / 2).attr('y', H - 4).attr('text-anchor', 'middle').text('en curso');
   g.append('rect').attr('width', bw).attr('y', mg.t).attr('height', H - mg.t - mg.b).attr('fill', 'transparent')
-   .on('pointerenter pointermove', (ev, r) => { m.tip.hidden = false; m.tip.replaceChildren(atEl('b', 0, r.periodo + (r.estado === 'curso' ? ' (en curso)' : '')), atEl('div', 0, `Programado: $${atNum(r.prog)} M`), atEl('div', 0, `Liquidado P1: $${atNum(r.l1)} M`), atEl('div', 0, `Liquidado P2: $${atNum(r.l2)} M`), atEl('div', 0, `Avance: ${r.prog ? atNum((r.l1 + r.l2) / r.prog * 100) + ' %' : 'no aplica'}`));
+   .on('pointerenter pointermove', (ev, r) => { m.tip.hidden = false; m.tip.replaceChildren(atEl('b', 0, r.periodo + (r.estado === 'curso' ? ' (en curso)' : '')), atEl('div', 0, `Presupuesto: $${atNum(r.prog)} M`), atEl('div', 0, `Liquidado P1: $${atNum(r.l1)} M`), atEl('div', 0, `Liquidado P2: $${atNum(r.l2)} M`), atEl('div', 0, `Avance: ${r.prog ? atNum((r.l1 + r.l2) / r.prog * 100) + ' %' : 'no aplica'}`));
      const [px, py] = d3.pointer(ev, e); m.tip.style.left = Math.min(px + 12, e.clientWidth - 230) + 'px'; m.tip.style.top = Math.max(0, py - 60) + 'px'; })
    .on('pointerleave', () => { m.tip.hidden = true; });
   m.box.replaceChildren(svg.node()); }});
