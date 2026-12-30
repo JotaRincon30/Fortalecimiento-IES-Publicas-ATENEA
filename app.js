@@ -495,12 +495,16 @@ dash.draw('aportes', (e) => { const d = atGet('aportes'); atUnsk(e, 'aportes'); 
 const AT_PCOL = {BIE: '#05247D', DOC: '#2E7DBA', AMB: '#EF6F18', CTEI: '#16794C', Distrital: '#05247D', UNAL: '#2E7DBA', UPN: '#5FA8D3', SENA: '#EF6F18', ETITC: '#F2A65A', JE2: '#B9D3E8', JE3: '#7FB0D8', JE4: '#2E7DBA', JE5: '#05247D', JE6: '#141439'};
 dash.draw('ptotal', (e) => { const d = atGet('ptotal'); atUnsk(e, 'ptotal'); if (!d) return atWait(e, 'ptotal'); const t = d.find((r) => r.dim === 'total');
   if (!t || !t.valor) return e.replaceChildren(atEl('p', 'at-empty', 'Sin presupuesto con estos filtros.'));
-  const big = atAdd(atEl('div', 'at-pt-big'), atAdd(atEl('div', 'n'), atEl('span', 'l', 'Presupuesto total de ATENEA para fortalecimiento'), atEl('b', 0, '$' + atNum(t.valor) + ' M'),
-    atEl('span', 's', 'Todas las vigencias del Excel · ' + t.n_conv + (t.n_conv === 1 ? ' convenio' : ' convenios') + ' · no incluye la contrapartida de las instituciones')),
-    atAdd(atEl('div', 'steps'),
-      atAdd(atEl('div', 'st'), atEl('span', 0, 'De eso, presupuesto de los periodos 2025-1 a 2026-2'), atEl('b', 0, '$' + atNum(t.hasta) + ' M'), atEl('i', 0, atNum(t.valor ? t.hasta / t.valor * 100 : 0, 1) + ' % del total · incluye el 2.º pago de 2026-2, que se paga en 2027')),
-      atAdd(atEl('div', 'st'), atEl('span', 0, 'Ya liquidado (reconocido)'), atEl('b', 0, '$' + atNum(t.liq) + ' M'), atEl('i', 0, atNum(t.valor ? t.liq / t.valor * 100 : 0, 1) + ' % del total')),
-      atAdd(atEl('div', 'st'), atEl('span', 0, 'Por ejecutar en vigencias futuras'), atEl('b', 0, '$' + atNum(Math.round((t.valor - t.hasta) * 10) / 10) + ' M'), atEl('i', 0, '2027 en adelante'))));
+  const big = atAdd(atEl('div', 'at-pt-big one'),
+    (() => { const L = t.liq, P = Math.max(0, Math.round((t.hasta - t.liq) * 10) / 10), F = Math.max(0, Math.round((t.valor - t.hasta) * 10) / 10), T = t.valor || 1;
+      const parts = [['liq', 'Ya liquidado', L, '#05247D', 'Lo que ATENEA ya reconoció a las instituciones.'],
+        ['pend', 'Pendiente de 2025-1 a 2026-2', P, '#8FC3D6', 'Incluye el 2.º pago de 2026-2, que se paga en 2027, y saldos por liberar o por liquidar.'],
+        ['fut', 'De 2027 en adelante', F, '#D3DBE5', 'Vigencias futuras de los convenios, hasta 2032.']];
+      const bar = atEl('div', 'at-pt3-bar'); for (const [k, l, v, c] of parts) { const s = atEl('span', k); s.style.width = (v / T * 100) + '%'; s.style.background = c; s.title = l + ': $' + atNum(v) + ' M'; bar.append(s); }
+      const eq = atEl('div', 'at-pt3-eq'); parts.forEach(([k, l, v, c, d], n) => { if (n) eq.append(atEl('span', 'op', '+')); const b = atAdd(atEl('div', 'it'), atEl('i', 0, ''), atEl('span', 'l', l), atEl('b', 0, '$' + atNum(v) + ' M'), atEl('span', 'p', atNum(v / T * 100, 1) + ' % del total'), atEl('span', 'd', d)); b.querySelector('i').style.background = c; eq.append(b); });
+      eq.append(atEl('span', 'op', '='), atAdd(atEl('div', 'it tot'), atEl('span', 'l', 'Presupuesto total de ATENEA'), atEl('b', 0, '$' + atNum(t.valor) + ' M'), atEl('span', 'p', 'Todas las vigencias · ' + t.n_conv + (t.n_conv === 1 ? ' convenio' : ' convenios')), atEl('span', 'd', 'Sin la contrapartida de las instituciones.')));
+      const nota = atEl('p', 'at-pt3-n', `Los periodos 2025-1 a 2026-2 suman $${atNum(t.hasta)} M: lo ya liquidado más lo pendiente de esos periodos.`);
+      return atAdd(atEl('div', 'at-pt3'), bar, eq, nota); })());
   const out = [big];
   for (const [dim, tit] of [['sub', 'Por sublínea'], ['ies', 'Por institución'], ['coh', 'Por convocatoria']]) {
     const x = d.filter((r) => r.dim === dim); if (!x.length) continue;
