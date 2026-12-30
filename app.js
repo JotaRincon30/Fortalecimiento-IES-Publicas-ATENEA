@@ -132,7 +132,7 @@ dash.calc('alert_f', {title: 'Alertas filtradas', description: 'Alertas que toca
     if (p.coh && !all && !cods.some((c) => COH[c] === p.coh)) return false;
     if (p.sub && a.sublinea !== 'Varias' && !a.sublinea.includes(SUB[p.sub])) return false;
     return !p.tal || a.tipo === p.tal; };
-  return alertas.filter(toca).sort((a, b) => (a.estado === 'Cerrada') - (b.estado === 'Cerrada') || PR[a.prioridad] - PR[b.prioridad]);
+  return alertas.filter((a) => !a.oculta && toca(a)).sort((a, b) => (a.estado === 'Cerrada') - (b.estado === 'Cerrada') || PR[a.prioridad] - PR[b.prioridad]);
 }});
 dash.calc('alert_k', {title: 'Conteo de alertas', description: 'Alertas abiertas, de prioridad alta, confirmadas, por aclarar y cerradas con los filtros', inputs: ['alert_f'], fn: (alert_f) => {
   const ab = alert_f.filter((a) => a.estado !== 'Cerrada');
@@ -247,7 +247,7 @@ dash.draw('sub_tbody', (e) => { const d = atGet('ind_s'), sub = e.dataset.sub; i
   const x = d.filter((r) => r.sub === sub).sort((a, b) => a.conv.localeCompare(b.conv) || a.indicador.localeCompare(b.indicador) || a.periodo.localeCompare(b.periodo));
   if (!x.length) { const tr = atEl('tr'), td = atEl('td', 'at-empty', 'No hay metas con estos filtros.'); td.colSpan = amb ? 11 : 10; tr.append(td); return e.replaceChildren(tr); }
   e.replaceChildren(...x.map((r) => { const tr = atEl('tr'); tr.dataset.key = r.id;
-    const est = atEl('td'); est.append(atEl('span', 'at-pill ' + AT_PCLASE[r.grupo], r.est_tec)); if (r.plan) est.append(atEl('br'), atEl('small', 0, r.plan));
+    const est = atEl('td'); est.append(atEl('span', 'at-pill ' + AT_PCLASE[r.grupo], atEst(r.est_tec))); if (r.plan) est.append(atEl('br'), atEl('small', 0, r.plan));
     const ind = atEl('td', 'ind', r.indicador); if (r.obs) ind.append(atEl('br'), atEl('small', 0, r.obs));
     const cells = [atTd(r.conv)]; if (amb) cells.push(atTd(r.tipo_amb));
     cells.push(ind, atTd(r.periodo), atTd(atVal(r.meta, r), 'r'), atTd(atVal(r.res, r), 'r'), r.pct == null ? atTd('No aplica') : atPb(r.pct, r.grupo === 'cum' ? '#16794C' : '#2051A0'), est, atTd(atNum(r.presup), 'r'), atTd(atNum(r.liq), 'r'), atTd(r.est_fin));
@@ -262,7 +262,7 @@ const atFrase = (q, p) => {
     case 'Avance parcial': return `Avance parcial: ${lo}; faltaron ${falta}.${plata}`;
     case 'En plan de mejora': return `Quedó en plan de mejora (${q.plan}): ${lo}. El comité acordó nuevas fechas antes de hablar de incumplimiento.${plata}`;
     case 'Reprogramado': return `Se pasó a otro periodo (${q.plan}): ${lo}.${plata}`;
-    case 'Liberación propuesta': return `No llegó a la meta: ${lo}. El Excel marca este saldo para posible liberación, que todavía está en proceso de revisión.${plata}`;
+    case 'Liberación propuesta': return `No llegó a la meta: ${lo}. El saldo que no se usó está en revisión.${plata}`;
     case 'Sin avance reportado': return `Sin avance: la meta era ${atU(q.meta, p)} y no se reportó resultado.${plata}`;
     case 'Sin reporte en el Excel': return `Sin reporte: la meta era ${atU(q.meta, p)} y el Excel no trae resultado.${plata}`;
     case 'Convenio nuevo: sin reporte todavía': return `Convenio nuevo (${p.coh || 'JE5 o JE6'}): la meta es ${atU(q.meta, p)} y todavía no hay reporte. No es un incumplimiento: el convenio apenas empieza.${plata}`;
@@ -271,6 +271,7 @@ const atFrase = (q, p) => {
     case 'Ejecución sin meta (ajuste)': return `No tenía meta propia: aquí se registró un ajuste de cuentas de un periodo anterior (${atU(q.res, p)}).${plata}`;
     case 'Por iniciar': return `Todavía no empieza: la meta será ${atU(q.meta, p)}.`;
     default: return `${q.est_tec}: ${lo}.${plata}`; } };
+const atEst = (e) => e === 'Liberación propuesta' ? 'No cumplida: saldo en revisión' : e;
 const AT_GCOL = {cum: '#16794C', par: '#5B8DEF', pm: '#B7791F', lib: '#8A94A6', sin: '#9A7BC0', p1: '#8FC3D6', fut: '#D3DBE5', na: '#D3DBE5'};
 const AT_ABIERTOS = new Set();
 const atCorto = (v, r) => r.unidad === '%' ? atNum(v, 0) + '%' : atNum(v, v >= 100 || Number.isInteger(v) ? 0 : 1);
@@ -287,11 +288,11 @@ dash.draw('prod_cards', (e) => { const d = atGet('prod_f'), sub = e.dataset.sub;
     const grid = atEl('div', 'at-pcards');
     for (const p of ps) { const c = atEl('article', 'at-pc'); c.dataset.source = 'prod_f'; c.dataset.where = 'k=' + encodeURIComponent(p.k);
       const rev = [...p.periodos].reverse(), last = rev.find((q) => ['cum', 'par', 'pm', 'lib', 'sin'].includes(q.grupo)) || rev.find((q) => q.grupo === 'p1') || rev[0];
-      const head = atAdd(atEl('div', 'at-pch'), atEl('span', 'at-pill ' + (AT_PCLASE[last.grupo] || 'na'), 'Último periodo: ' + last.est_tec.toLowerCase()), atEl('span', 'at-tag', p.unidad === '%' ? 'porcentaje' : p.unidad), p.tipo_amb ? atEl('span', 'at-tag', p.tipo_amb) : null);
+      const head = atAdd(atEl('div', 'at-pch'), atEl('span', 'at-pill ' + (AT_PCLASE[last.grupo] || 'na'), 'Último periodo: ' + atEst(last.est_tec).toLowerCase()), atEl('span', 'at-tag', p.unidad === '%' ? 'porcentaje' : p.unidad), p.tipo_amb ? atEl('span', 'at-tag', p.tipo_amb) : null);
       const strip = atEl('div', 'at-strip');
       for (const q of p.periodos) { const col = atEl('div', 'at-sc'), tr = atEl('div', 'at-st'), f = atEl('i'), h = q.pct == null ? (q.res > 0 ? 100 : 0) : Math.max(4, Math.min(100, q.pct));
         f.style.height = h + '%'; f.style.background = AT_GCOL[q.grupo] || '#D3DBE5'; tr.append(f);
-        tr.setAttribute('role', 'img'); tr.setAttribute('aria-label', `${q.periodo}: ${q.est_tec}${q.pct == null ? '' : ', ' + atNum(q.pct) + ' %'}`);
+        tr.setAttribute('role', 'img'); tr.setAttribute('aria-label', `${q.periodo}: ${atEst(q.est_tec)}${q.pct == null ? '' : ', ' + atNum(q.pct) + ' %'}`);
         atAdd(col, atEl('b', 0, q.pct == null ? (q.meta === 0 ? 'sin meta' : '—') : atNum(q.pct, 0) + '%'), tr, atEl('span', 'pp', q.periodo), atEl('span', 'mr', `${atCorto(q.res, p)} de ${atCorto(q.meta, p)}`));
         strip.append(col); }
       const pf = atEl('b', 0, p.pct_fin == null ? '—' : atNum(p.pct_fin, 0) + '%'); pf.dataset.source = 'prod_f'; pf.dataset.where = 'k=' + encodeURIComponent(p.k); pf.dataset.field = 'pct_fin';
