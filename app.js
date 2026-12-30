@@ -498,7 +498,7 @@ dash.draw('ptotal', (e) => { const d = atGet('ptotal'); atUnsk(e, 'ptotal'); if 
   const big = atAdd(atEl('div', 'at-pt-big'), atAdd(atEl('div', 'n'), atEl('span', 'l', 'Presupuesto total de ATENEA para fortalecimiento'), atEl('b', 0, '$' + atNum(t.valor) + ' M'),
     atEl('span', 's', 'Todas las vigencias del Excel · ' + t.n_conv + (t.n_conv === 1 ? ' convenio' : ' convenios') + ' · no incluye la contrapartida de las instituciones')),
     atAdd(atEl('div', 'steps'),
-      atAdd(atEl('div', 'st'), atEl('span', 0, 'De eso, programado hasta 2026-2'), atEl('b', 0, '$' + atNum(t.hasta) + ' M'), atEl('i', 0, atNum(t.valor ? t.hasta / t.valor * 100 : 0, 1) + ' % del total')),
+      atAdd(atEl('div', 'st'), atEl('span', 0, 'De eso, presupuesto de los periodos 2025-1 a 2026-2'), atEl('b', 0, '$' + atNum(t.hasta) + ' M'), atEl('i', 0, atNum(t.valor ? t.hasta / t.valor * 100 : 0, 1) + ' % del total · incluye el 2.º pago de 2026-2, que se paga en 2027')),
       atAdd(atEl('div', 'st'), atEl('span', 0, 'Ya liquidado (reconocido)'), atEl('b', 0, '$' + atNum(t.liq) + ' M'), atEl('i', 0, atNum(t.valor ? t.liq / t.valor * 100 : 0, 1) + ' % del total')),
       atAdd(atEl('div', 'st'), atEl('span', 0, 'Por ejecutar en vigencias futuras'), atEl('b', 0, '$' + atNum(Math.round((t.valor - t.hasta) * 10) / 10) + ' M'), atEl('i', 0, '2027 en adelante'))));
   const out = [big];
