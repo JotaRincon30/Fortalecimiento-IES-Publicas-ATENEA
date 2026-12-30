@@ -506,10 +506,11 @@ dash.draw('ptotal', (e) => { const d = atGet('ptotal'); atUnsk(e, 'ptotal'); if 
       const nota = atEl('p', 'at-pt3-n', `Los periodos 2025-1 a 2026-2 suman $${atNum(t.hasta)} M: lo ya liquidado más lo pendiente de esos periodos.`);
       return atAdd(atEl('div', 'at-pt3'), bar, eq, nota); })());
   const out = [big];
-  for (const [dim, tit] of [['sub', 'Por sublínea'], ['ies', 'Por institución'], ['coh', 'Por convocatoria']]) {
-    const x = d.filter((r) => r.dim === dim); if (!x.length) continue;
-    const bar = atEl('div', 'at-pt-bar'); for (const r of x) { const s = atEl('span'); s.style.width = r.pct + '%'; s.style.background = AT_PCOL[r.key] || '#8A94A6'; s.title = r.lab + ': $' + atNum(r.valor) + ' M (' + atNum(r.pct, 1) + ' %)'; bar.append(s); }
-    const ul = atEl('ul', 'at-pt-list'); for (const r of x) { const li = atEl('li'); li.style.setProperty('--c', AT_PCOL[r.key] || '#8A94A6'); li.append(atEl('span', 'k', r.lab), atEl('b', 0, '$' + atNum(r.valor) + ' M'), atEl('span', 'p', atNum(r.pct, 1) + ' %')); ul.append(li); }
+  for (const [dim, tit] of [['sub', 'Por sublínea, de mayor a menor'], ['ies', 'Por institución, de mayor a menor'], ['coh', 'Por convocatoria, de mayor a menor']]) {
+    const x = d.filter((r) => r.dim === dim).sort((p, q) => q.valor_p - p.valor_p); if (!x.length) continue;
+    const RK = ['#05247D', '#2E7DBA', '#5FA8D3', '#EF6F18', '#F2A65A'], col = (r, n) => dim === 'sub' ? AT_PCOL[r.key] : RK[n] || '#8A94A6';
+    const bar = atEl('div', 'at-pt-bar'); for (const [n, r] of x.entries()) { const s = atEl('span'); s.style.width = r.pct + '%'; s.style.background = col(r, n); s.title = r.lab + ': $' + atNum(r.valor) + ' M (' + atNum(r.pct, 1) + ' %)'; bar.append(s); }
+    const ul = atEl('ul', 'at-pt-list'); for (const [n, r] of x.entries()) { const li = atEl('li'); li.style.setProperty('--c', col(r, n)); li.append(atEl('span', 'k', (n + 1) + '. ' + r.lab), atEl('b', 0, '$' + atNum(r.valor) + ' M'), atEl('span', 'p', atNum(r.pct, 1) + ' %')); ul.append(li); }
     out.push(atAdd(atEl('div', 'at-pt-g'), atEl('h3', 0, tit), bar, ul)); }
   e.replaceChildren(...out); });
 dash.draw('pt_total', (e) => { const d = atGet('ptotal'); atUnsk(e, 'ptotal'); if (!d) return; const t = d.find((r) => r.dim === 'total'); e.textContent = t ? atNum(t.valor) : '—'; });
