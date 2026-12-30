@@ -262,7 +262,7 @@ const atFrase = (q, p) => {
     case 'Avance parcial': return `Avance parcial: ${lo}; faltaron ${falta}.${plata}`;
     case 'En plan de mejora': return `Quedó en plan de mejora (${q.plan}): ${lo}. El comité acordó nuevas fechas antes de hablar de incumplimiento.${plata}`;
     case 'Reprogramado': return `Se pasó a otro periodo (${q.plan}): ${lo}.${plata}`;
-    case 'Liberación propuesta': return `No llegó a la meta: ${lo}. Se propone liberar el dinero que no se usó${q.v_lib ? ' ($' + atNum(q.v_lib) + ' M)' : ''}, es decir, devolverlo al presupuesto de ATENEA.${plata}`;
+    case 'Liberación propuesta': return `No llegó a la meta: ${lo}. El Excel marca este saldo para posible liberación, que todavía está en proceso de revisión.${plata}`;
     case 'Sin avance reportado': return `Sin avance: la meta era ${atU(q.meta, p)} y no se reportó resultado.${plata}`;
     case 'Sin reporte en el Excel': return `Sin reporte: la meta era ${atU(q.meta, p)} y el Excel no trae resultado.${plata}`;
     case 'Convenio nuevo: sin reporte todavía': return `Convenio nuevo (${p.coh || 'JE5 o JE6'}): la meta es ${atU(q.meta, p)} y todavía no hay reporte. No es un incumplimiento: el convenio apenas empieza.${plata}`;
@@ -344,7 +344,7 @@ dash.draw('per_chart', {mount: (e) => { e.classList.remove('dash-skeleton'); con
 // ---------- Tablas financieras
 dash.draw('mom_tbody', (e) => { const d = atGet('conv_f'); if (!d) return e.replaceChildren(); const v = (x, sena) => x == null ? (sena ? 'Pago a terceros' : '—') : atNum(x);
   e.replaceChildren(...d.map((r) => atAdd(atEl('tr'), atTd(r.conv + ' · ' + r.ies), atTd(atNum(r.aporte), 'r'), atTd(atNum(r.vigente), 'r'), atTd(atNum(r.prog), 'r'), atTd(atNum(r.liq_p1), 'r'), atTd(atNum(r.liq_p2), 'r'), atTd(atNum(r.desc), 'r'),
-    atTd(v(r.fact, r.ies === 'SENA'), 'r'), atTd(v(r.pag, r.ies === 'SENA'), 'r'), atTd(v(r.xpag, r.ies === 'SENA'), 'r'), atTd(atNum(r.saldo), 'r'), atTd(atNum(r.lib_prop), 'r'), atTd(atNum(r.lib_form), 'r'))).map((tr, i) => { tr.dataset.key = d[i].conv; return tr; })); });
+    atTd(v(r.fact, r.ies === 'SENA'), 'r'), atTd(v(r.pag, r.ies === 'SENA'), 'r'), atTd(v(r.xpag, r.ies === 'SENA'), 'r'), atTd(atNum(r.saldo), 'r'))).map((tr, i) => { tr.dataset.key = d[i].conv; return tr; })); });
 dash.draw('sena_tbody', (e) => { const d = atGet('sena'); if (!d) return e.replaceChildren(); const p = dash.params();
   const x = d.filter((r) => (!p.ies || r.ies === p.ies) && (!p.conv || r.conv === p.conv) && (!p.coh || r.coh === p.coh));
   if (!x.length) { const tr = atEl('tr'), td = atEl('td', 'at-empty', 'El SENA no está en los filtros elegidos.'); td.colSpan = 6; tr.append(td); return e.replaceChildren(tr); }
@@ -498,7 +498,7 @@ dash.draw('ptotal', (e) => { const d = atGet('ptotal'); atUnsk(e, 'ptotal'); if 
   const big = atAdd(atEl('div', 'at-pt-big one'),
     (() => { const L = t.liq, P = Math.max(0, Math.round((t.hasta - t.liq) * 10) / 10), F = Math.max(0, Math.round((t.valor - t.hasta) * 10) / 10), T = t.valor || 1;
       const parts = [['liq', 'Ya liquidado', L, '#05247D', 'Lo que ATENEA ya reconoció a las instituciones.'],
-        ['pend', 'Pendiente de 2025-1 a 2026-2', P, '#8FC3D6', 'Incluye el 2.º pago de 2026-2, que se paga en 2027, y saldos por liberar o por liquidar.'],
+        ['pend', 'Pendiente de 2025-1 a 2026-2', P, '#8FC3D6', 'Incluye el 2.º pago de 2026-2, que se paga en 2027, y saldos por liquidar.'],
         ['fut', 'De 2027 en adelante', F, '#D3DBE5', 'Vigencias futuras de los convenios, hasta 2032.']];
       const bar = atEl('div', 'at-pt3-bar'); for (const [k, l, v, c] of parts) { const s = atEl('span', k); s.style.width = (v / T * 100) + '%'; s.style.background = c; s.title = l + ': $' + atNum(v) + ' M'; bar.append(s); }
       const eq = atEl('div', 'at-pt3-eq'); parts.forEach(([k, l, v, c, d], n) => { if (n) eq.append(atEl('span', 'op', '+')); const b = atAdd(atEl('div', 'it'), atEl('i', 0, ''), atEl('span', 'l', l), atEl('b', 0, '$' + atNum(v) + ' M'), atEl('span', 'p', atNum(v / T * 100, 1) + ' % del total'), atEl('span', 'd', d)); b.querySelector('i').style.background = c; eq.append(b); });

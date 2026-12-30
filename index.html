@@ -67,7 +67,7 @@
  </div>
  <div class="at-card" id="metas-estado" data-embeddable>
   <h2>Estado de las metas de los periodos cerrados</h2>
-  <p class="sub">Esto cuenta metas, no plata ni actividades: cada meta es un indicador en un periodo, es decir, una fila del Excel (2025-1 a 2026-1). Son señales para revisar con más detalle, no conclusiones. "Liberación propuesta" son las filas donde el propio Excel marca "Liberar: Sí" porque la meta no se cumplió del todo; ninguna está formalizada todavía. "Sin avance o sin reporte" son filas sin resultado en el Excel, que pueden ser un dato pendiente de reportar. Falta el cierre de 2026-2: el resultado definitivo se conoce con el corte que va hasta marzo de 2027.</p>
+  <p class="sub">Esto cuenta metas, no plata ni actividades: cada meta es un indicador en un periodo, es decir, una fila del Excel (2025-1 a 2026-1). Son señales para revisar con más detalle, no conclusiones. "Liberación propuesta" son las filas donde el propio Excel marca "Liberar: Sí" porque la meta no se cumplió del todo; ninguna está formalizada todavía. "Sin avance o sin reporte" son filas sin resultado en el Excel, que pueden ser un dato pendiente de reportar. Falta el cierre de 2026-2: el resultado definitivo se conoce con el corte, que va hasta mediados del primer semestre de 2027.</p>
   <div class="at-stack" data-draw="stack_tec" data-source="kpi" role="img" aria-label="Distribución de las metas por estado"></div>
   <div class="at-leg"><span style="--c:#16794C">Cumplida: <b data-draw="k" data-source="kpi" data-row="0" data-field="n_cum">—</b></span><span style="--c:#5B8DEF">Avance parcial: <b data-draw="k" data-source="kpi" data-row="0" data-field="n_par">—</b></span><span style="--c:#B7791F">Plan de mejora o reprogramada: <b data-draw="k" data-source="kpi" data-row="0" data-field="n_pm">—</b></span><span style="--c:#8A94A6">Liberación propuesta en el Excel: <b data-draw="k" data-source="kpi" data-row="0" data-field="n_lib">—</b></span><span style="--c:#9A7BC0">Sin avance o sin reporte (por verificar): <b data-draw="k" data-source="kpi" data-row="0" data-field="n_sin">—</b></span></div>
  </div>
@@ -209,7 +209,7 @@
   <p class="at-kick">Seguimiento financiero</p><h2>El camino de la plata</h2>
   <p class="sub">Del presupuesto de los periodos 2025-1 a 2026-2 a lo pagado, con el mismo corte en todo el tablero. Lo que falta de 2026-2 es proyección y no se suma como ejecutado.</p>
   <div class="at-hgrid"><div class="at-flow at-flow-big" data-draw="flujo" data-source="kpi"></div>
-   <div class="at-hnums"><div><span class="at-bn">$<span data-draw="k" data-source="kpi" data-row="0" data-field="xpag">—</span> M</span><span class="at-bl">facturados que SECOP aún no muestra pagados</span></div><div><span class="at-bn">$<span data-draw="k" data-source="kpi" data-row="0" data-field="lib_prop">—</span> M</span><span class="at-bl">en liberaciones propuestas, ninguna formalizada</span></div></div></div>
+   <div class="at-hnums"><div><span class="at-bn">$<span data-draw="k" data-source="kpi" data-row="0" data-field="xpag">—</span> M</span><span class="at-bl">facturados que SECOP aún no muestra pagados</span></div><div class="at-libval" hidden><span class="at-bn">$<span data-draw="k" data-source="kpi" data-row="0" data-field="lib_prop">—</span> M</span><span class="at-bl">en liberaciones propuestas, ninguna formalizada</span></div></div></div>
  </div>
  <div class="at-k" id="k-fin" data-embeddable>
   <div><span class="l">Presupuesto 2025-1 a 2026-2</span><span class="num" data-draw="k" data-source="kpi" data-row="0" data-field="prog">—</span><span class="s">millones, según el Excel</span></div>
@@ -218,18 +218,18 @@
   <div><span class="l">Facturado en SECOP II</span><span class="num" data-draw="k" data-source="kpi" data-row="0" data-field="fact">—</span><span class="s">millones, cuatro sublíneas</span></div>
   <div><span class="l">Pagado en SECOP II</span><span class="num" data-draw="k" data-source="kpi" data-row="0" data-field="pag">—</span><span class="s">millones, por confirmar con Financiera</span></div>
   <div><span class="l">Por pagar</span><span class="num" data-draw="k" data-source="kpi" data-row="0" data-field="xpag">—</span><span class="s">millones facturados en gestión</span></div>
-  <div><span class="l">Liberación propuesta</span><span class="num" data-draw="k" data-source="kpi" data-row="0" data-field="lib_prop">—</span><span class="s">millones en el Excel o en actas</span></div>
-  <div><span class="l">Liberación formalizada</span><span class="num" data-draw="k" data-source="kpi" data-row="0" data-field="lib_form">—</span><span class="s">millones con modificación suscrita</span></div>
+  <div class="at-libval" hidden><span class="l">Liberación propuesta</span><span class="num" data-draw="k" data-source="kpi" data-row="0" data-field="lib_prop">—</span><span class="s">millones en el Excel o en actas</span></div>
+  <div class="at-libval" hidden><span class="l">Liberación formalizada</span><span class="num" data-draw="k" data-source="kpi" data-row="0" data-field="lib_form">—</span><span class="s">millones con modificación suscrita</span></div>
  </div>
  <div class="at-card" id="por-periodo" data-embeddable>
   <h2>Presupuesto y liquidado por periodo</h2>
-  <p class="sub">Barra clara: presupuesto del periodo. Azul oscuro: primer desembolso (P1). Naranja: segundo desembolso (P2). 2026-2 está en curso.</p>
+  <p class="sub">Barra clara: presupuesto del periodo. Azul oscuro: primer desembolso (P1). Naranja: segundo desembolso (P2). 2026-2 está en curso: su corte va hasta mediados del primer semestre de 2027.</p>
   <div class="at-chart" data-draw="per_chart" data-source="per_f"></div>
  </div>
  <div class="at-card" id="momentos" data-embeddable>
   <h2>Los momentos financieros de cada convenio</h2>
   <p class="sub">En millones de pesos. Valor vigente = valor inicial menos liberaciones formalizadas.</p>
-  <div class="at-tw"><table class="at-t" data-source="conv_f" data-row-key="conv"><thead><tr><th data-field="conv">Convenio</th><th class="r" data-field="aporte">Valor inicial</th><th class="r" data-field="vigente">Valor vigente</th><th class="r" data-field="prog">Presupuesto</th><th class="r" data-field="liq_p1">Liquidado P1</th><th class="r" data-field="liq_p2">Liquidado P2</th><th class="r" data-field="desc">Descuentos</th><th class="r" data-field="fact">Facturado</th><th class="r" data-field="pag">Pagado</th><th class="r" data-field="xpag">Por pagar</th><th class="r" data-field="saldo">Saldo por liquidar</th><th class="r" data-field="lib_prop">Liberación propuesta</th><th class="r" data-field="lib_form">Liberación formalizada</th></tr></thead><tbody data-draw="mom_tbody"></tbody></table></div>
+  <div class="at-tw"><table class="at-t" data-source="conv_f" data-row-key="conv"><thead><tr><th data-field="conv">Convenio</th><th class="r" data-field="aporte">Valor inicial</th><th class="r" data-field="vigente">Valor vigente</th><th class="r" data-field="prog">Presupuesto</th><th class="r" data-field="liq_p1">Liquidado P1</th><th class="r" data-field="liq_p2">Liquidado P2</th><th class="r" data-field="desc">Descuentos</th><th class="r" data-field="fact">Facturado</th><th class="r" data-field="pag">Pagado</th><th class="r" data-field="xpag">Por pagar</th><th class="r" data-field="saldo">Saldo por liquidar</th></tr></thead><tbody data-draw="mom_tbody"></tbody></table></div>
  </div>
  <div class="at-grid2">
   <div class="at-card" id="sena" data-embeddable>
@@ -238,7 +238,7 @@
    <div class="at-tw"><table class="at-t" style="min-width:560px" data-source="sena" data-row-key="conv,vigencia"><thead><tr><th data-field="conv">Convenio</th><th data-field="vigencia">Vigencia</th><th class="r" data-field="presup">Presupuesto</th><th class="r" data-field="cdp">CDP</th><th class="r" data-field="crp">Comprometido (CRP)</th><th class="r" data-field="facturado">Facturado</th></tr></thead><tbody data-draw="sena_tbody"></tbody></table></div>
    <p class="at-src">Fuente: Relación CDP-CRP SENA Fort (SharePoint, modificada el 29-dic-2026). Millones de pesos. Las compensaciones pendientes de cuentas de contratistas están en Alertas y riesgos.</p>
   </div>
-  <div class="at-card" id="liberaciones" data-embeddable>
+  <div class="at-card at-libval" id="liberaciones" data-embeddable hidden>
    <h2>Liberaciones: propuestas y formalizadas</h2>
    <p class="sub">Una liberación propuesta no cambia el convenio hasta que se suscribe la modificación.</p>
    <div class="at-tw"><table class="at-t" style="min-width:560px" data-source="liberaciones" data-row-key="conv"><thead><tr><th data-field="conv">Convenio</th><th class="r" data-field="excel">En el Excel</th><th class="r" data-field="comite">Recomendada por comité</th><th class="r" data-field="formalizada">Formalizada</th><th data-field="estado">Estado</th></tr></thead><tbody data-draw="lib_tbody"></tbody></table></div>
