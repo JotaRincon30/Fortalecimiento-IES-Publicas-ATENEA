@@ -1,17 +1,24 @@
 # Fortalecimiento de las IES públicas
 
-Tablero de seguimiento a las líneas de fortalecimiento de los 15 convenios entre la Agencia ATENEA y las instituciones de educación superior públicas: Universidad Distrital, Universidad Nacional, Universidad Pedagógica, SENA y ETITC.
+Tablero de seguimiento a la línea de fortalecimiento de los convenios entre la Agencia ATENEA y las instituciones de educación superior públicas: Universidad Distrital, Universidad Nacional, Universidad Pedagógica, SENA y ETITC. Cubre Jóvenes a la E 2 a Jóvenes a la E 6 (21 convenios) y las cuatro sublíneas: Bienestar Estudiantil Integral, Fortalecimiento Docente y Curricular, Mejoramiento de Ambientes de Aprendizaje y Ecosistemas Científicos para el fortalecimiento de la CTeI.
 
-**Corte:** 19 de diciembre de 2026.
+**Corte:** 30 de diciembre de 2026.
 
-Es una herramienta de apoyo a la supervisión de la Gerencia de Educación Posmedia y no reemplaza la certificación del supervisor de cada convenio.
+Es una herramienta de apoyo a la supervisión de la Gerencia de Educación Posmedia y no reemplaza la certificación del supervisor de cada convenio. Ecosistemas (CTeI) la supervisa la Gerencia de CTeI; aquí se muestra para tener la visión completa.
 
 ## Qué muestra
 
-- Aporte, programación, facturación y pagos por convenio. Las facturas vienen de SECOP II en datos.gov.co.
-- Lo ejecutado según el tablero de control de la línea, ya cotejado con las liquidaciones de ATENEA de cada pago.
-- Qué obras, dotaciones y apoyos se han entregado, con su soporte.
-- Alertas para la supervisión, cada una con su gravedad, fuente, acción y plazo.
+- El presupuesto total de ATENEA para la línea en todas las vigencias, por sublínea, institución y convocatoria, y la contrapartida de cada institución por separado.
+- Lo programado hasta 2026-2, lo liquidado, lo facturado y lo pagado según SECOP II, con el cuadre entre el Excel y SECOP II.
+- El avance técnico de cada meta por producto, indicador y periodo, explicado en palabras.
+- Las adecuaciones, dotaciones y estudios entregados, con su soporte.
+- Las decisiones de los comités técnicos y las alertas para la supervisión, cada una con su tipo, certeza, prioridad, responsable, acción y plazo.
+
+## Fuentes
+
+- Excel PL_EJE_IND consolidado con JE5 y JE6 (recibido el 30-dic-2026): metas, presupuesto y ejecución por indicador y periodo; hoja Contrapartida.
+- SECOP II en datos.gov.co: contratos y facturas de ATENEA (NIT 901508361).
+- Liquidaciones, informes de supervisión, actas de comité y soportes de entrega en el SharePoint de la Gerencia.
 
 ## Cómo verlo
 
